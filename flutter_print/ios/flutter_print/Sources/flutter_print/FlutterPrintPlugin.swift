@@ -6,6 +6,7 @@ public class FlutterPrintPlugin: NSObject, FlutterPlugin {
   private weak var registrar: FlutterPluginRegistrar?
   // Preparation and printing share one native operation slot.
   private var isBusy = false
+  private var batchPrintJob: PdfBatchPrintJob?
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = FlutterPrintPlugin()
@@ -53,8 +54,36 @@ extension FlutterPrintPlugin: FlutterPrintApi {
                                       message: "Batch printing requires one finalized PDF file")))
       return
     }
-    handlePrint(filePath: filePaths[0], options: options, showPreview: true,
-                completion: completion)
+    let fileURL = URL(fileURLWithPath: filePaths[0])
+    guard FileManager.default.fileExists(atPath: fileURL.path) else {
+      completion(.failure(PigeonError(code: "FILE_NOT_FOUND",
+                                      message: "File not found: \(fileURL.path)")))
+      return
+    }
+    guard !isBusy else {
+      completion(.failure(PigeonError(code: "PRINT_ERROR",
+                                      message: "Another print operation is in progress")))
+      return
+    }
+    guard let view = registrar?.viewController?.view else {
+      completion(.failure(Self.noWindowError))
+      return
+    }
+    guard let job = PdfBatchPrintJob(fileURL: fileURL) else {
+      completion(.failure(PigeonError(code: "UNSUPPORTED_FILE",
+                                      message: "PDF cannot be opened or printed")))
+      return
+    }
+    isBusy = true
+    batchPrintJob = job
+    job.present(in: view, anchor: Self.popoverAnchor(in: view),
+                fileName: fileURL.lastPathComponent, options: options) { result in
+      self.batchPrintJob = nil
+      self.isBusy = false
+      completion(result.mapError {
+        PigeonError(code: "PRINT_ERROR", message: $0.localizedDescription)
+      })
+    }
   }
 
   func listPrinters(completion: @escaping (Result<[PrinterInfo], any Error>) -> Void) {
