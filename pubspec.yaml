@@ -7,7 +7,7 @@ publish_to: none
 
 dev_dependencies:
   melos: ^7.7.0
-  pigeon: ^27.1.0
+  pigeon: 27.3.2
 
 workspace:
   - flutter_print

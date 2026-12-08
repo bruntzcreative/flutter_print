@@ -331,6 +331,27 @@ abstract class FlutterPrintApi {
   @async
   void printPreview(String filePath, {PrintOptions? options});
 
+  /// Assembles ordered PDF files into [outputPath] without opening print UI.
+  ///
+  /// Android and iOS. The caller owns the output and must keep every source
+  /// file available until this operation completes. Other platforms report
+  /// `UNSUPPORTED_PLATFORM`.
+  @async
+  void prepareBatch(List<String> filePaths, String outputPath);
+
+  /// Presents one native print dialog for a finalized PDF file.
+  ///
+  /// Android and iOS require exactly one finalized PDF file. For a batch, use
+  /// the packet produced by [prepareBatch].
+  /// Other platforms report `UNSUPPORTED_PLATFORM`.
+  ///
+  /// Printer addresses and app-supplied page ranges are ignored. The operation
+  /// completes after the native adapter/controller has finished consuming the
+  /// input, including cancellation. Keep the file available until then.
+  /// Completion does not establish physical printer output.
+  @async
+  void printBatch(List<String> filePaths, {PrintOptions? options});
+
   /// Returns all printers currently available on this device.
   ///
   /// **Android / iOS / Web** — always returns an empty list.

@@ -760,6 +760,57 @@ class FlutterPrintApi {
     ;
   }
 
+  /// Assembles ordered PDF files into [outputPath] without opening print UI.
+  ///
+  /// Android and iOS. The caller owns the output and must keep every source
+  /// file available until this operation completes. Other platforms report
+  /// `UNSUPPORTED_PLATFORM`.
+  Future<void> prepareBatch(List<String> filePaths, String outputPath) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[filePaths, outputPath]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Presents one native print dialog for a finalized PDF file.
+  ///
+  /// Android and iOS require exactly one finalized PDF file. For a batch, use
+  /// the packet produced by [prepareBatch].
+  /// Other platforms report `UNSUPPORTED_PLATFORM`.
+  ///
+  /// Printer addresses and app-supplied page ranges are ignored. The operation
+  /// completes after the native adapter/controller has finished consuming the
+  /// input, including cancellation. Keep the file available until then.
+  /// Completion does not establish physical printer output.
+  Future<void> printBatch(List<String> filePaths, {PrintOptions? options}) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[filePaths, options]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Returns all printers currently available on this device.
   ///
   /// **Android / iOS / Web** — always returns an empty list.

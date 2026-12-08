@@ -1398,6 +1398,72 @@ void FlutterPrintApi::SetUp(
     }
   }
   {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_file_paths_arg = args.at(0);
+          if (encodable_file_paths_arg.IsNull()) {
+            reply(WrapError("file_paths_arg unexpectedly null."));
+            return;
+          }
+          const auto& file_paths_arg = std::get<EncodableList>(encodable_file_paths_arg);
+          const auto& encodable_output_path_arg = args.at(1);
+          if (encodable_output_path_arg.IsNull()) {
+            reply(WrapError("output_path_arg unexpectedly null."));
+            return;
+          }
+          const auto& output_path_arg = std::get<std::string>(encodable_output_path_arg);
+          api->PrepareBatch(file_paths_arg, output_path_arg, [reply](std::optional<FlutterError>&& output) {
+            if (output.has_value()) {
+              reply(WrapError(output.value()));
+              return;
+            }
+            EncodableList wrapped;
+            wrapped.push_back(EncodableValue());
+            reply(EncodableValue(std::move(wrapped)));
+          });
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_file_paths_arg = args.at(0);
+          if (encodable_file_paths_arg.IsNull()) {
+            reply(WrapError("file_paths_arg unexpectedly null."));
+            return;
+          }
+          const auto& file_paths_arg = std::get<EncodableList>(encodable_file_paths_arg);
+          const auto& encodable_options_arg = args.at(1);
+          const auto* options_arg = encodable_options_arg.IsNull() ? nullptr : &(std::any_cast<const PrintOptions&>(std::get<CustomEncodableValue>(encodable_options_arg)));
+          api->PrintBatch(file_paths_arg, options_arg, [reply](std::optional<FlutterError>&& output) {
+            if (output.has_value()) {
+              reply(WrapError(output.value()));
+              return;
+            }
+            EncodableList wrapped;
+            wrapped.push_back(EncodableValue());
+            reply(EncodableValue(std::move(wrapped)));
+          });
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
     BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.listPrinters" + prepended_suffix, &GetCodec());
     if (api != nullptr) {
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {

@@ -54,6 +54,26 @@ static void handle_print_preview(
   }
 }
 
+static void handle_prepare_batch(
+    FlValue* file_paths,
+    const gchar* output_path,
+    FlutterPrintFlutterPrintApiResponseHandle* response_handle,
+    gpointer user_data) {
+  flutter_print_flutter_print_api_respond_error_prepare_batch(
+      response_handle, "UNSUPPORTED_PLATFORM",
+      "Batch preparation is only supported on Android and iOS", nullptr);
+}
+
+static void handle_print_batch(
+    FlValue* file_paths,
+    FlutterPrintPrintOptions* options,
+    FlutterPrintFlutterPrintApiResponseHandle* response_handle,
+    gpointer user_data) {
+  flutter_print_flutter_print_api_respond_error_print_batch(
+      response_handle, "UNSUPPORTED_PLATFORM",
+      "Batch printing is only supported on Android and iOS", nullptr);
+}
+
 static void handle_list_printers(
     FlutterPrintFlutterPrintApiResponseHandle* response_handle,
     gpointer user_data) {
@@ -70,6 +90,8 @@ static void handle_pick_printer(
 static const FlutterPrintFlutterPrintApiVTable kApiVTable = {
     .print         = handle_print,
     .print_preview = handle_print_preview,
+    .prepare_batch = handle_prepare_batch,
+    .print_batch   = handle_print_batch,
     .list_printers = handle_list_printers,
     .pick_printer  = handle_pick_printer,
 };

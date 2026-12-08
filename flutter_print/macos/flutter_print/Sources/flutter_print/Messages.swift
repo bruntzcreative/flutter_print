@@ -765,6 +765,23 @@ protocol FlutterPrintApi {
   ///
   /// Throws a [PlatformException] if the file is not found.
   func printPreview(filePath: String, options: PrintOptions?, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Assembles ordered PDF files into [outputPath] without opening print UI.
+  ///
+  /// Android and iOS. The caller owns the output and must keep every source
+  /// file available until this operation completes. Other platforms report
+  /// `UNSUPPORTED_PLATFORM`.
+  func prepareBatch(filePaths: [String], outputPath: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Presents one native print dialog for a finalized PDF file.
+  ///
+  /// Android and iOS require exactly one finalized PDF file. For a batch, use
+  /// the packet produced by [prepareBatch].
+  /// Other platforms report `UNSUPPORTED_PLATFORM`.
+  ///
+  /// Printer addresses and app-supplied page ranges are ignored. The operation
+  /// completes after the native adapter/controller has finished consuming the
+  /// input, including cancellation. Keep the file available until then.
+  /// Completion does not establish physical printer output.
+  func printBatch(filePaths: [String], options: PrintOptions?, completion: @escaping (Result<Void, Error>) -> Void)
   /// Returns all printers currently available on this device.
   ///
   /// **Android / iOS / Web** — always returns an empty list.
@@ -860,6 +877,57 @@ class FlutterPrintApiSetup {
       }
     } else {
       printPreviewChannel.setMessageHandler(nil)
+    }
+    /// Assembles ordered PDF files into [outputPath] without opening print UI.
+    ///
+    /// Android and iOS. The caller owns the output and must keep every source
+    /// file available until this operation completes. Other platforms report
+    /// `UNSUPPORTED_PLATFORM`.
+    let prepareBatchChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      prepareBatchChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let filePathsArg = args[0] as! [String]
+        let outputPathArg = args[1] as! String
+        api.prepareBatch(filePaths: filePathsArg, outputPath: outputPathArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      prepareBatchChannel.setMessageHandler(nil)
+    }
+    /// Presents one native print dialog for a finalized PDF file.
+    ///
+    /// Android and iOS require exactly one finalized PDF file. For a batch, use
+    /// the packet produced by [prepareBatch].
+    /// Other platforms report `UNSUPPORTED_PLATFORM`.
+    ///
+    /// Printer addresses and app-supplied page ranges are ignored. The operation
+    /// completes after the native adapter/controller has finished consuming the
+    /// input, including cancellation. Keep the file available until then.
+    /// Completion does not establish physical printer output.
+    let printBatchChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      printBatchChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let filePathsArg = args[0] as! [String]
+        let optionsArg: PrintOptions? = nilOrValue(args[1])
+        api.printBatch(filePaths: filePathsArg, options: optionsArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      printBatchChannel.setMessageHandler(nil)
     }
     /// Returns all printers currently available on this device.
     ///

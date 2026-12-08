@@ -297,6 +297,21 @@ void FlutterPrintPlugin::PrintPreview(
   result(std::nullopt);
 }
 
+void FlutterPrintPlugin::PrepareBatch(
+    const flutter::EncodableList& /*file_paths*/,
+    const std::string& /*output_path*/,
+    std::function<void(std::optional<FlutterError> reply)> result) {
+  result(FlutterError("UNSUPPORTED_PLATFORM",
+                      "Batch preparation is only supported on Android and iOS"));
+}
+
+void FlutterPrintPlugin::PrintBatch(
+    const flutter::EncodableList& /*file_paths*/, const PrintOptions* /*options*/,
+    std::function<void(std::optional<FlutterError> reply)> result) {
+  result(FlutterError("UNSUPPORTED_PLATFORM",
+                      "Batch printing is only supported on Android and iOS"));
+}
+
 void FlutterPrintPlugin::PickPrinter(
     std::function<void(ErrorOr<std::optional<PrinterInfo>>)> result) {
   result(std::optional<PrinterInfo>(std::nullopt));

@@ -38,6 +38,12 @@ class FlutterPrintPlugin : public flutter::Plugin, public FlutterPrintApi {
              std::function<void(std::optional<FlutterError> reply)> result) override;
   void PrintPreview(const std::string& file_path, const PrintOptions* options,
                     std::function<void(std::optional<FlutterError> reply)> result) override;
+  void PrepareBatch(const flutter::EncodableList& file_paths,
+                    const std::string& output_path,
+                    std::function<void(std::optional<FlutterError> reply)> result) override;
+  void PrintBatch(const flutter::EncodableList& file_paths,
+                  const PrintOptions* options,
+                  std::function<void(std::optional<FlutterError> reply)> result) override;
   void PickPrinter(
       std::function<void(ErrorOr<std::optional<PrinterInfo>>)> result) override;
   void ListPrinters(

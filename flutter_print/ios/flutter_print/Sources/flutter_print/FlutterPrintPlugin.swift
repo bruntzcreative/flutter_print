@@ -4,8 +4,8 @@ import UniformTypeIdentifiers
 
 public class FlutterPrintPlugin: NSObject, FlutterPlugin {
   private weak var registrar: FlutterPluginRegistrar?
-  // All jobs share UIPrintInteractionController.shared: run one at a time.
-  private var isPrinting = false
+  // Preparation and printing share one native operation slot.
+  private var isBusy = false
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = FlutterPrintPlugin()
@@ -25,6 +25,36 @@ extension FlutterPrintPlugin: FlutterPrintApi {
   func printPreview(filePath: String, options: PrintOptions?,
                     completion: @escaping (Result<Void, Error>) -> Void) {
     handlePrint(filePath: filePath, options: options, showPreview: true, completion: completion)
+  }
+
+  func prepareBatch(filePaths: [String], outputPath: String,
+                    completion: @escaping (Result<Void, Error>) -> Void) {
+    guard !isBusy else {
+      completion(.failure(PigeonError(code: "PRINT_ERROR",
+                                      message: "Another print operation is in progress")))
+      return
+    }
+    isBusy = true
+    DispatchQueue.global(qos: .userInitiated).async {
+      let prepared = Result { try PdfBatchMerger.merge(filePaths: filePaths, outputPath: outputPath) }
+      DispatchQueue.main.async {
+        self.isBusy = false
+        completion(prepared.mapError {
+          PigeonError(code: "PREPARE_ERROR", message: $0.localizedDescription)
+        })
+      }
+    }
+  }
+
+  func printBatch(filePaths: [String], options: PrintOptions?,
+                  completion: @escaping (Result<Void, Error>) -> Void) {
+    guard filePaths.count == 1 else {
+      completion(.failure(PigeonError(code: "INVALID_ARGUMENT",
+                                      message: "Batch printing requires one finalized PDF file")))
+      return
+    }
+    handlePrint(filePath: filePaths[0], options: options, showPreview: true,
+                completion: completion)
   }
 
   func listPrinters(completion: @escaping (Result<[PrinterInfo], any Error>) -> Void) {
@@ -93,7 +123,7 @@ private extension FlutterPrintPlugin {
       return
     }
 
-    guard !isPrinting else {
+    guard !isBusy else {
       completion(.failure(PigeonError(code: "PRINT_ERROR",
                                       message: "Another print job is in progress")))
       return
@@ -122,7 +152,7 @@ private extension FlutterPrintPlugin {
     let controller = UIPrintInteractionController.shared
     // Report a cancel as success: it is a normal outcome.
     let printHandler: UIPrintInteractionController.CompletionHandler = { _, _, error in
-      self.isPrinting = false
+      self.isBusy = false
       if let error {
         completion(.failure(PigeonError(code: "PRINT_ERROR",
                                         message: error.localizedDescription)))
@@ -132,7 +162,7 @@ private extension FlutterPrintPlugin {
     }
     // Set the job only once it can run, so a failed call leaves others alone.
     let start = {
-      self.isPrinting = true
+      self.isBusy = true
       controller.printInfo = printInfo
       controller.printingItem = fileURL
     }
@@ -146,17 +176,17 @@ private extension FlutterPrintPlugin {
       }
       let printer = UIPrinter(url: url)
       // Fail like macOS for an unknown printer.
-      isPrinting = true
+      isBusy = true
       printer.contactPrinter { available in DispatchQueue.main.async {
         guard available else {
-          self.isPrinting = false
+          self.isBusy = false
           completion(.failure(PigeonError(code: "PRINTER_ERROR",
                                           message: "Printer not found: \(address)")))
           return
         }
         start()
         if !controller.print(to: printer, completionHandler: printHandler) {
-          self.isPrinting = false
+          self.isBusy = false
           completion(.failure(PigeonError(code: "PRINT_ERROR",
                                           message: "Failed to start the print job")))
         }
@@ -174,7 +204,7 @@ private extension FlutterPrintPlugin {
                            animated: true, completionHandler: printHandler)
       : controller.present(animated: true, completionHandler: printHandler)
     if !presented {
-      isPrinting = false
+      isBusy = false
       completion(.failure(PigeonError(code: "PRINT_ERROR",
                                       message: "Failed to present the print dialog")))
     }

@@ -737,6 +737,8 @@ G_DECLARE_FINAL_TYPE(FlutterPrintFlutterPrintApiResponseHandle, flutter_print_fl
 typedef struct {
   void (*print)(const gchar* file_path, FlutterPrintPrintOptions* options, FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
   void (*print_preview)(const gchar* file_path, FlutterPrintPrintOptions* options, FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
+  void (*prepare_batch)(FlValue* file_paths, const gchar* output_path, FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
+  void (*print_batch)(FlValue* file_paths, FlutterPrintPrintOptions* options, FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
   void (*list_printers)(FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
   void (*pick_printer)(FlutterPrintFlutterPrintApiResponseHandle* response_handle, gpointer user_data);
 } FlutterPrintFlutterPrintApiVTable;
@@ -801,6 +803,44 @@ void flutter_print_flutter_print_api_respond_print_preview(FlutterPrintFlutterPr
  * Responds with an error to FlutterPrintApi.printPreview. 
  */
 void flutter_print_flutter_print_api_respond_error_print_preview(FlutterPrintFlutterPrintApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+/**
+ * flutter_print_flutter_print_api_respond_prepare_batch:
+ * @response_handle: a #FlutterPrintFlutterPrintApiResponseHandle.
+ *
+ * Responds to FlutterPrintApi.prepareBatch.
+ */
+void flutter_print_flutter_print_api_respond_prepare_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle);
+
+/**
+ * flutter_print_flutter_print_api_respond_error_prepare_batch:
+ * @response_handle: a #FlutterPrintFlutterPrintApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to FlutterPrintApi.prepareBatch.
+ */
+void flutter_print_flutter_print_api_respond_error_prepare_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+/**
+ * flutter_print_flutter_print_api_respond_print_batch:
+ * @response_handle: a #FlutterPrintFlutterPrintApiResponseHandle.
+ *
+ * Responds to FlutterPrintApi.printBatch.
+ */
+void flutter_print_flutter_print_api_respond_print_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle);
+
+/**
+ * flutter_print_flutter_print_api_respond_error_print_batch:
+ * @response_handle: a #FlutterPrintFlutterPrintApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to FlutterPrintApi.printBatch.
+ */
+void flutter_print_flutter_print_api_respond_error_print_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
 
 /**
  * flutter_print_flutter_print_api_respond_list_printers:

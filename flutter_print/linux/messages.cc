@@ -1687,6 +1687,84 @@ static FlutterPrintFlutterPrintApiPrintPreviewResponse* flutter_print_flutter_pr
   return self;
 }
 
+G_DECLARE_FINAL_TYPE(FlutterPrintFlutterPrintApiPrepareBatchResponse, flutter_print_flutter_print_api_prepare_batch_response, FLUTTER_PRINT, FLUTTER_PRINT_API_PREPARE_BATCH_RESPONSE, GObject)
+
+struct _FlutterPrintFlutterPrintApiPrepareBatchResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(FlutterPrintFlutterPrintApiPrepareBatchResponse, flutter_print_flutter_print_api_prepare_batch_response, G_TYPE_OBJECT)
+
+static void flutter_print_flutter_print_api_prepare_batch_response_dispose(GObject* object) {
+  FlutterPrintFlutterPrintApiPrepareBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PREPARE_BATCH_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(flutter_print_flutter_print_api_prepare_batch_response_parent_class)->dispose(object);
+}
+
+static void flutter_print_flutter_print_api_prepare_batch_response_init(FlutterPrintFlutterPrintApiPrepareBatchResponse* self) {
+}
+
+static void flutter_print_flutter_print_api_prepare_batch_response_class_init(FlutterPrintFlutterPrintApiPrepareBatchResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = flutter_print_flutter_print_api_prepare_batch_response_dispose;
+}
+
+static FlutterPrintFlutterPrintApiPrepareBatchResponse* flutter_print_flutter_print_api_prepare_batch_response_new() {
+  FlutterPrintFlutterPrintApiPrepareBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PREPARE_BATCH_RESPONSE(g_object_new(flutter_print_flutter_print_api_prepare_batch_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+static FlutterPrintFlutterPrintApiPrepareBatchResponse* flutter_print_flutter_print_api_prepare_batch_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  FlutterPrintFlutterPrintApiPrepareBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PREPARE_BATCH_RESPONSE(g_object_new(flutter_print_flutter_print_api_prepare_batch_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+G_DECLARE_FINAL_TYPE(FlutterPrintFlutterPrintApiPrintBatchResponse, flutter_print_flutter_print_api_print_batch_response, FLUTTER_PRINT, FLUTTER_PRINT_API_PRINT_BATCH_RESPONSE, GObject)
+
+struct _FlutterPrintFlutterPrintApiPrintBatchResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(FlutterPrintFlutterPrintApiPrintBatchResponse, flutter_print_flutter_print_api_print_batch_response, G_TYPE_OBJECT)
+
+static void flutter_print_flutter_print_api_print_batch_response_dispose(GObject* object) {
+  FlutterPrintFlutterPrintApiPrintBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PRINT_BATCH_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(flutter_print_flutter_print_api_print_batch_response_parent_class)->dispose(object);
+}
+
+static void flutter_print_flutter_print_api_print_batch_response_init(FlutterPrintFlutterPrintApiPrintBatchResponse* self) {
+}
+
+static void flutter_print_flutter_print_api_print_batch_response_class_init(FlutterPrintFlutterPrintApiPrintBatchResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = flutter_print_flutter_print_api_print_batch_response_dispose;
+}
+
+static FlutterPrintFlutterPrintApiPrintBatchResponse* flutter_print_flutter_print_api_print_batch_response_new() {
+  FlutterPrintFlutterPrintApiPrintBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PRINT_BATCH_RESPONSE(g_object_new(flutter_print_flutter_print_api_print_batch_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_null());
+  return self;
+}
+
+static FlutterPrintFlutterPrintApiPrintBatchResponse* flutter_print_flutter_print_api_print_batch_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  FlutterPrintFlutterPrintApiPrintBatchResponse* self = FLUTTER_PRINT_FLUTTER_PRINT_API_PRINT_BATCH_RESPONSE(g_object_new(flutter_print_flutter_print_api_print_batch_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
 G_DECLARE_FINAL_TYPE(FlutterPrintFlutterPrintApiListPrintersResponse, flutter_print_flutter_print_api_list_printers_response, FLUTTER_PRINT, FLUTTER_PRINT_API_LIST_PRINTERS_RESPONSE, GObject)
 
 struct _FlutterPrintFlutterPrintApiListPrintersResponse {
@@ -1829,6 +1907,36 @@ static void flutter_print_flutter_print_api_print_preview_cb(FlBasicMessageChann
   self->vtable->print_preview(file_path, options, handle, self->user_data);
 }
 
+static void flutter_print_flutter_print_api_prepare_batch_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  FlutterPrintFlutterPrintApi* self = FLUTTER_PRINT_FLUTTER_PRINT_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->prepare_batch == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  FlValue* file_paths = value0;
+  FlValue* value1 = fl_value_get_list_value(message_, 1);
+  const gchar* output_path = fl_value_get_string(value1);
+  g_autoptr(FlutterPrintFlutterPrintApiResponseHandle) handle = flutter_print_flutter_print_api_response_handle_new(channel, response_handle);
+  self->vtable->prepare_batch(file_paths, output_path, handle, self->user_data);
+}
+
+static void flutter_print_flutter_print_api_print_batch_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  FlutterPrintFlutterPrintApi* self = FLUTTER_PRINT_FLUTTER_PRINT_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->print_batch == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  FlValue* file_paths = value0;
+  FlValue* value1 = fl_value_get_list_value(message_, 1);
+  FlutterPrintPrintOptions* options = FLUTTER_PRINT_PRINT_OPTIONS(fl_value_get_custom_value_object(value1));
+  g_autoptr(FlutterPrintFlutterPrintApiResponseHandle) handle = flutter_print_flutter_print_api_response_handle_new(channel, response_handle);
+  self->vtable->print_batch(file_paths, options, handle, self->user_data);
+}
+
 static void flutter_print_flutter_print_api_list_printers_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
   FlutterPrintFlutterPrintApi* self = FLUTTER_PRINT_FLUTTER_PRINT_API(user_data);
 
@@ -1862,6 +1970,12 @@ void flutter_print_flutter_print_api_set_method_handlers(FlBinaryMessenger* mess
   g_autofree gchar* print_preview_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printPreview%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) print_preview_channel = fl_basic_message_channel_new(messenger, print_preview_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(print_preview_channel, flutter_print_flutter_print_api_print_preview_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* prepare_batch_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) prepare_batch_channel = fl_basic_message_channel_new(messenger, prepare_batch_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(prepare_batch_channel, flutter_print_flutter_print_api_prepare_batch_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* print_batch_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) print_batch_channel = fl_basic_message_channel_new(messenger, print_batch_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(print_batch_channel, flutter_print_flutter_print_api_print_batch_cb, g_object_ref(api_data), g_object_unref);
   g_autofree gchar* list_printers_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.listPrinters%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) list_printers_channel = fl_basic_message_channel_new(messenger, list_printers_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(list_printers_channel, flutter_print_flutter_print_api_list_printers_cb, g_object_ref(api_data), g_object_unref);
@@ -1880,6 +1994,12 @@ void flutter_print_flutter_print_api_clear_method_handlers(FlBinaryMessenger* me
   g_autofree gchar* print_preview_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printPreview%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) print_preview_channel = fl_basic_message_channel_new(messenger, print_preview_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(print_preview_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* prepare_batch_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) prepare_batch_channel = fl_basic_message_channel_new(messenger, prepare_batch_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(prepare_batch_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* print_batch_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) print_batch_channel = fl_basic_message_channel_new(messenger, print_batch_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(print_batch_channel, nullptr, nullptr, nullptr);
   g_autofree gchar* list_printers_channel_name = g_strdup_printf("dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.listPrinters%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) list_printers_channel = fl_basic_message_channel_new(messenger, list_printers_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(list_printers_channel, nullptr, nullptr, nullptr);
@@ -1917,6 +2037,38 @@ void flutter_print_flutter_print_api_respond_error_print_preview(FlutterPrintFlu
   g_autoptr(GError) error = nullptr;
   if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
     g_warning("Failed to send response to %s.%s: %s", "FlutterPrintApi", "printPreview", error->message);
+  }
+}
+
+void flutter_print_flutter_print_api_respond_prepare_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle) {
+  g_autoptr(FlutterPrintFlutterPrintApiPrepareBatchResponse) response = flutter_print_flutter_print_api_prepare_batch_response_new();
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "FlutterPrintApi", "prepareBatch", error->message);
+  }
+}
+
+void flutter_print_flutter_print_api_respond_error_prepare_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details) {
+  g_autoptr(FlutterPrintFlutterPrintApiPrepareBatchResponse) response = flutter_print_flutter_print_api_prepare_batch_response_new_error(code, message, details);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "FlutterPrintApi", "prepareBatch", error->message);
+  }
+}
+
+void flutter_print_flutter_print_api_respond_print_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle) {
+  g_autoptr(FlutterPrintFlutterPrintApiPrintBatchResponse) response = flutter_print_flutter_print_api_print_batch_response_new();
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "FlutterPrintApi", "printBatch", error->message);
+  }
+}
+
+void flutter_print_flutter_print_api_respond_error_print_batch(FlutterPrintFlutterPrintApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details) {
+  g_autoptr(FlutterPrintFlutterPrintApiPrintBatchResponse) response = flutter_print_flutter_print_api_print_batch_response_new_error(code, message, details);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "FlutterPrintApi", "printBatch", error->message);
   }
 }
 

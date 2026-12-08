@@ -34,6 +34,40 @@ class FlutterPrint {
     );
   }
 
+  /// Assembles ordered PDF files into [outputPath] without opening print UI.
+  ///
+  /// Android and iOS. Keep the source files available until this completes.
+  /// The caller owns the output file. Recheck whether printing is still wanted
+  /// before passing that output to [printBatch].
+  static Future<void> prepareBatch(
+    List<String> filePaths,
+    String outputPath,
+  ) async => FlutterPrintPlatform.instance.prepareBatch(filePaths, outputPath);
+
+  /// Presents one native print dialog for a finalized PDF file.
+  ///
+  /// Android and iOS require exactly one finalized PDF file. For a batch, use
+  /// the packet produced by [prepareBatch]. Other platforms do not support
+  /// this operation. Printer addresses and app-supplied page ranges are ignored.
+  ///
+  /// Keep the input file available until this completes, including when the
+  /// person cancels. Completion means native consumption ended, not that the
+  /// printer produced physical output.
+  static Future<void> printBatch(
+    List<String> filePaths, {
+    PrintOptions? options,
+  }) async => FlutterPrintPlatform.instance.printBatch(
+    filePaths,
+    options: PrintOptions(
+      pageSize: options?.pageSize,
+      margins: options?.margins,
+      copies: options?.copies,
+      landscape: options?.landscape,
+      color: options?.color,
+      duplexMode: options?.duplexMode,
+    ),
+  );
+
   /// Renders the widget returned by [builder] off-screen and prints it as a
   /// single-page PDF.
   ///

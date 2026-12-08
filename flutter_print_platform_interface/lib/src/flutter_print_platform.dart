@@ -40,6 +40,19 @@ abstract class FlutterPrintPlatform extends PlatformInterface {
     throw UnimplementedError('printPreview() has not been implemented.');
   }
 
+  /// Assembles PDFs at [outputPath] without print UI, on Android and iOS.
+  Future<void> prepareBatch(List<String> filePaths, String outputPath) {
+    throw UnsupportedError(
+      'prepareBatch is only supported on Android and iOS.',
+    );
+  }
+
+  /// Prints one finalized Android or iOS PDF file in one dialog.
+  /// Inputs must remain available until native consumption completes.
+  Future<void> printBatch(List<String> filePaths, {PrintOptions? options}) {
+    throw UnsupportedError('printBatch is only supported on Android and iOS.');
+  }
+
   /// Returns all printers available on this device.
   Future<List<PrinterInfo>> listPrinters() {
     throw UnimplementedError('listPrinters() has not been implemented.');

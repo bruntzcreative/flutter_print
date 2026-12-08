@@ -18,6 +18,14 @@ class MethodChannelFlutterPrint extends FlutterPrintPlatform {
   }) => api.printPreview(filePath, options: options);
 
   @override
+  Future<void> prepareBatch(List<String> filePaths, String outputPath) =>
+      api.prepareBatch(filePaths, outputPath);
+
+  @override
+  Future<void> printBatch(List<String> filePaths, {PrintOptions? options}) =>
+      api.printBatch(filePaths, options: options);
+
+  @override
   Future<List<PrinterInfo>> listPrinters() => api.listPrinters();
 
   @override

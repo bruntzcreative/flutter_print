@@ -20,6 +20,8 @@ import android.print.PrintManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -48,6 +50,7 @@ public class FlutterPrintPlugin
 
   @Override
   public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
+    PDFBoxResourceLoader.init(binding.getApplicationContext());
     Messages.FlutterPrintApi.setUp(binding.getBinaryMessenger(), this);
   }
 
@@ -102,6 +105,50 @@ public class FlutterPrintPlugin
     // Android's print UI always shows a dialog with a preview.
     try {
       handlePrint(filePath, options, result);
+    } catch (Throwable e) {
+      result.error(e);
+    }
+  }
+
+  @Override
+  public void prepareBatch(@NonNull List<String> filePaths, @NonNull String outputPath,
+                           @NonNull Messages.VoidResult result) {
+    List<String> paths = new ArrayList<>(filePaths);
+    new Thread(() -> {
+      try {
+        PdfBatchMerger.prepare(paths, outputPath);
+        handler.post(result::success);
+      } catch (Throwable e) {
+        handler.post(() -> result.error(new Messages.FlutterError(
+            "BATCH_PREPARATION_FAILED", e.getMessage(), null)));
+      }
+    }, "flutter_print-prepare-batch").start();
+  }
+
+  @Override
+  public void printBatch(@NonNull List<String> filePaths, @Nullable Messages.PrintOptions options,
+                         @NonNull Messages.VoidResult result) {
+    try {
+      if (filePaths.size() != 1) {
+        throw new Messages.FlutterError(
+            "INVALID_BATCH", "Android requires one prepared batch PDF", null);
+      }
+      if (activity == null) {
+        throw new Messages.FlutterError("NO_ACTIVITY", "Printing requires an active Activity", null);
+      }
+      File file = new File(filePaths.get(0));
+      if (!file.isFile() || !file.canRead()) {
+        throw new Messages.FlutterError("FILE_NOT_FOUND", "Prepared PDF is not readable", null);
+      }
+      if (!isPdf(file)) {
+        throw new Messages.FlutterError("UNSUPPORTED_FILE", "The prepared batch must be a PDF", null);
+      }
+      PrintManager pm = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+      if (pm == null) {
+        throw new Messages.FlutterError(
+            "NO_PRINT_SERVICE", "Printing is not supported on this device", null);
+      }
+      new BatchPdfPrintDocumentAdapter(file, activity, result).print(pm, printAttributes(options));
     } catch (Throwable e) {
       result.error(e);
     }

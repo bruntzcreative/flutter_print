@@ -1447,6 +1447,27 @@ public class Messages {
      */
     void printPreview(@NonNull String filePath, @Nullable PrintOptions options, @NonNull VoidResult result);
     /**
+     * Assembles ordered PDF files into [outputPath] without opening print UI.
+     *
+     * Android and iOS. The caller owns the output and must keep every source
+     * file available until this operation completes. Other platforms report
+     * `UNSUPPORTED_PLATFORM`.
+     */
+    void prepareBatch(@NonNull List<String> filePaths, @NonNull String outputPath, @NonNull VoidResult result);
+    /**
+     * Presents one native print dialog for a finalized PDF file.
+     *
+     * Android and iOS require exactly one finalized PDF file. For a batch, use
+     * the packet produced by [prepareBatch].
+     * Other platforms report `UNSUPPORTED_PLATFORM`.
+     *
+     * Printer addresses and app-supplied page ranges are ignored. The operation
+     * completes after the native adapter/controller has finished consuming the
+     * input, including cancellation. Keep the file available until then.
+     * Completion does not establish physical printer output.
+     */
+    void printBatch(@NonNull List<String> filePaths, @Nullable PrintOptions options, @NonNull VoidResult result);
+    /**
      * Returns all printers currently available on this device.
      *
      * **Android / iOS / Web** — always returns an empty list.
@@ -1527,6 +1548,66 @@ public class Messages {
                     };
 
                 api.printPreview(filePathArg, optionsArg, resultCallback);
+              });
+        } else {
+          channel.setMessageHandler(null);
+        }
+      }
+      {
+        BasicMessageChannel<Object> channel =
+            new BasicMessageChannel<>(
+                binaryMessenger, "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.prepareBatch" + messageChannelSuffix, getCodec());
+        if (api != null) {
+          channel.setMessageHandler(
+              (message, reply) -> {
+                ArrayList<Object> wrapped = new ArrayList<>();
+                ArrayList<Object> args = (ArrayList<Object>) message;
+                List<String> filePathsArg = (List<String>) args.get(0);
+                String outputPathArg = (String) args.get(1);
+                VoidResult resultCallback =
+                    new VoidResult() {
+                      public void success() {
+                        wrapped.add(0, null);
+                        reply.reply(wrapped);
+                      }
+
+                      public void error(Throwable error) {
+                        ArrayList<Object> wrappedError = wrapError(error);
+                        reply.reply(wrappedError);
+                      }
+                    };
+
+                api.prepareBatch(filePathsArg, outputPathArg, resultCallback);
+              });
+        } else {
+          channel.setMessageHandler(null);
+        }
+      }
+      {
+        BasicMessageChannel<Object> channel =
+            new BasicMessageChannel<>(
+                binaryMessenger, "dev.flutter.pigeon.flutter_print_platform_interface.FlutterPrintApi.printBatch" + messageChannelSuffix, getCodec());
+        if (api != null) {
+          channel.setMessageHandler(
+              (message, reply) -> {
+                ArrayList<Object> wrapped = new ArrayList<>();
+                ArrayList<Object> args = (ArrayList<Object>) message;
+                List<String> filePathsArg = (List<String>) args.get(0);
+                PrintOptions optionsArg = (PrintOptions) args.get(1);
+                VoidResult resultCallback =
+                    new VoidResult() {
+                      public void success() {
+                        wrapped.add(0, null);
+                        reply.reply(wrapped);
+                      }
+
+                      public void error(Throwable error) {
+                        ArrayList<Object> wrappedError = wrapError(error);
+                        reply.reply(wrappedError);
+                      }
+                    };
+
+                api.printBatch(filePathsArg, optionsArg, resultCallback);
               });
         } else {
           channel.setMessageHandler(null);
